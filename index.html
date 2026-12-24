@@ -174,7 +174,7 @@
           </div>
         </div>
         <div class="form-row" style="margin:0;">
-          <button id="installAppBtn" class="install-btn hidden" onclick="installApp()">ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക</button>
+          <button id="installAppBtn" class="install-btn" onclick="installApp()">ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക</button>
           <div id="adminLockBar" class="form-row hidden" style="margin:0;">
             <button onclick="lockAdmin()">അഡ്മിൻ ലോക്ക് ചെയ്യുക</button>
           </div>
@@ -333,6 +333,21 @@
     </div>
   </div>
 
+  <div id="installHelpModal" class="modal-bg" onclick="if(event.target===this) closeInstallHelp()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യാനുള്ള ചെക്ക്-ലിസ്റ്റ്</h2>
+        <button onclick="closeInstallHelp()">✕</button>
+      </div>
+      <p class="muted">ബ്രൗസർ നേറ്റീവ് ഇൻസ്റ്റാൾ ഡയലോഗ് (<code>beforeinstallprompt</code>) ഇതുവരെ ലഭിച്ചിട്ടില്ല. താഴെ പറയുന്നവ പരിശോധിക്കുക:</p>
+      <div id="pwaDiagList" class="muted" style="margin:10px 0;"></div>
+      <div class="form-row" style="margin-top:14px;">
+        <button class="primary" onclick="resetPwaCache()">SW & കാഷെ റീസെറ്റ് ചെയ്യുക</button>
+        <button onclick="closeInstallHelp()">അടയ്ക്കുക</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "kerala_football_league_v1";
     const FIREBASE_DB_URL = "https://mhes-football-league-default-rtdb.firebaseio.com";
@@ -364,7 +379,12 @@
     function updateInstallButtonUI() {
       const btn = document.getElementById("installAppBtn");
       if (!btn) return;
-      btn.classList.toggle("hidden", isStandaloneApp());
+      if (isStandaloneApp()) {
+        btn.classList.add("hidden");
+        return;
+      }
+      btn.classList.remove("hidden");
+      btn.textContent = deferredInstallPrompt ? "ഇപ്പോൾ ഇൻസ്റ്റാൾ ചെയ്യുക" : "ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക";
     }
 
     window.addEventListener("beforeinstallprompt", e => {
@@ -378,19 +398,64 @@
       document.getElementById("installAppBtn").classList.add("hidden");
     });
 
+    async function runPwaDiagnostics() {
+      const checks = [];
+      try {
+        const r = await fetch("./manifest.json?t=" + Date.now());
+        checks.push(`manifest.json: ${r.ok ? "OK (200)" : "Error (" + r.status + ")"}`);
+      } catch {
+        checks.push("manifest.json: ലോഡ് ആയില്ല");
+      }
+      try {
+        const r = await fetch("./sw.js?t=" + Date.now());
+        checks.push(`sw.js: ${r.ok ? "OK (200)" : "Error (" + r.status + ")"}`);
+      } catch {
+        checks.push("sw.js: ലോഡ് ആയില്ല");
+      }
+      try {
+        const r = await fetch("./icon.png?t=" + Date.now());
+        const size = Number(r.headers.get("content-length") || 0);
+        checks.push(`icon.png: ${r.ok && size > 100 ? "OK (" + size + " bytes)" : "ശൂന്യമോ 404 ആയോ (" + r.status + ")"}`);
+      } catch {
+        checks.push("icon.png: ലോഡ് ആയില്ല");
+      }
+      checks.push(`SW Controller: ${navigator.serviceWorker?.controller ? "Active" : "Not controlling yet"}`);
+      checks.push(`iOS Safari: ${isIosSafari() ? "Yes (Share → Add to Home Screen)" : "No"}`);
+      document.getElementById("pwaDiagList").innerHTML = checks.map(c => `<div class="goal-item"><span>${c}</span></div>`).join("");
+    }
+
+    function openInstallHelp() {
+      runPwaDiagnostics();
+      document.getElementById("installHelpModal").classList.add("open");
+    }
+
+    function closeInstallHelp() {
+      document.getElementById("installHelpModal").classList.remove("open");
+    }
+
+    async function resetPwaCache() {
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      location.reload();
+    }
+
     async function installApp() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          deferredInstallPrompt = null;
+        }
         updateInstallButtonUI();
         return;
       }
-      if (isIosSafari()) {
-        alert("Safari-ലെ Share ബട്ടൺ (↑) അമർത്തി 'Add to Home Screen' തിരഞ്ഞെടുക്കുക.");
-        return;
-      }
-      alert("Chrome-ലെ മെനു (⋮) തുറന്ന് 'Install page as app' അല്ലെങ്കിൽ 'Install app' / 'Add to Home screen' തിരഞ്ഞെടുക്കുക.");
+      openInstallHelp();
     }
 
     if ("serviceWorker" in navigator) {
