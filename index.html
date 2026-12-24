@@ -364,13 +364,7 @@
     function updateInstallButtonUI() {
       const btn = document.getElementById("installAppBtn");
       if (!btn) return;
-      if (isStandaloneApp()) {
-        btn.classList.add("hidden");
-        return;
-      }
-      if (deferredInstallPrompt || isIosSafari()) {
-        btn.classList.remove("hidden");
-      }
+      btn.classList.toggle("hidden", isStandaloneApp());
     }
 
     window.addEventListener("beforeinstallprompt", e => {
@@ -393,8 +387,10 @@
         return;
       }
       if (isIosSafari()) {
-        alert("iPhone/iPad-ൽ Safari-ലെ Share ബട്ടൺ (↑) അമർത്തി 'Add to Home Screen' തിരഞ്ഞെടുക്കുക.");
+        alert("Safari-ലെ Share ബട്ടൺ (↑) അമർത്തി 'Add to Home Screen' തിരഞ്ഞെടുക്കുക.");
+        return;
       }
+      alert("Chrome-ലെ മെനു (⋮) തുറന്ന് 'Install page as app' അല്ലെങ്കിൽ 'Install app' / 'Add to Home screen' തിരഞ്ഞെടുക്കുക.");
     }
 
     if ("serviceWorker" in navigator) {
