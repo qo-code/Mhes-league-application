@@ -18,7 +18,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (url.hostname.includes("firebaseio.com")) return;
 
-  event.respondWith(
+  event.respondwith(
     fetch(event.request).catch(() => caches.match(event.request))
   );
 });
