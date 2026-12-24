@@ -72,10 +72,10 @@
     button:hover { border-color: var(--green); }
     button.primary { background: var(--green); color: #052e16; border-color: var(--green); font-weight: 700; }
     button.install-btn {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: var(--blue);
-      color: #bae6fd;
-      font-weight: 700;
+      background: var(--panel-2);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 600;
     }
     button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--red); color: #fecaca; }
     nav button.active { background: var(--green); color: #052e16; border-color: var(--green); font-weight: 700; }
@@ -174,7 +174,7 @@
           </div>
         </div>
         <div class="form-row" style="margin:0;">
-          <button id="installAppBtn" class="install-btn" onclick="installApp()">ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക</button>
+          <button id="installAppBtn" class="install-btn" onclick="installApp()">Install</button>
           <div id="adminLockBar" class="form-row hidden" style="margin:0;">
             <button onclick="lockAdmin()">അഡ്മിൻ ലോക്ക് ചെയ്യുക</button>
           </div>
@@ -384,7 +384,7 @@
         return;
       }
       btn.classList.remove("hidden");
-      btn.textContent = deferredInstallPrompt ? "ഇപ്പോൾ ഇൻസ്റ്റാൾ ചെയ്യുക" : "ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക";
+      btn.textContent = "Install";
     }
 
     window.addEventListener("beforeinstallprompt", e => {
