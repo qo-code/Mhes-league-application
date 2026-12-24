@@ -1,4 +1,4 @@
-const CACHE_NAME = "mhes-league-v2";
+const CACHE_NAME = "mhes-league-v3";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -18,7 +18,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (url.hostname.includes("firebaseio.com")) return;
 
-  event.respondwith(
+  event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
   );
 });
