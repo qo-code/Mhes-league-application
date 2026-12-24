@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MHES League" />
-  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <title>MHES Football League - Second DC</title>
   <style>
     :root {
@@ -167,7 +167,7 @@
     <div class="wrap">
       <div class="top-row">
         <div class="brand">
-          <img class="brand-logo" src="./icon.png" alt="MHES Football League Logo" />
+          <img class="brand-logo" src="./logo.png" alt="MHES Football League Logo" />
           <div>
             <h1 id="leagueTitle">MHES Football League - Second DC</h1>
             <small id="syncStatus">പോയിന്റ് ടേബിൾ • ഫിക്സ്ചർ • ലൈവ് സ്കോർ • ഗോൾ മിനിറ്റ്</small>
@@ -413,11 +413,11 @@
         checks.push("sw.js: ലോഡ് ആയില്ല");
       }
       try {
-        const r = await fetch("./icon.png?t=" + Date.now());
+        const r = await fetch("./logo.png?t=" + Date.now());
         const size = Number(r.headers.get("content-length") || 0);
-        checks.push(`icon.png: ${r.ok && size > 100 ? "OK (" + size + " bytes)" : "ശൂന്യമോ 404 ആയോ (" + r.status + ")"}`);
+        checks.push(`logo.png: ${r.ok && size > 100 ? "OK (" + size + " bytes)" : "ശൂന്യമോ 404 ആയോ (" + r.status + ")"}`);
       } catch {
-        checks.push("icon.png: ലോഡ് ആയില്ല");
+        checks.push("logo.png: ലോഡ് ആയില്ല");
       }
       checks.push(`SW Controller: ${navigator.serviceWorker?.controller ? "Active" : "Not controlling yet"}`);
       checks.push(`iOS Safari: ${isIosSafari() ? "Yes (Share → Add to Home Screen)" : "No"}`);
