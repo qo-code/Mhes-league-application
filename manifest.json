@@ -3,7 +3,7 @@
   "short_name": "MHES League",
   "description": "പോയിന്റ് ടേബിൾ, ഫിക്സ്ചർ, ലൈവ് സ്കോർ, ടോപ്പ് സ്കോറർമാർ",
   "start_url": "/Mhes-league-application/",
-  "scope": "/football-league/",
+  "scope":"/Mhes-league-application/" ,
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#131c2e",
