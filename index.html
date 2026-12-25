@@ -94,6 +94,8 @@
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.92rem; }
     th { color: var(--muted); font-weight: 600; }
     .pts { font-weight: 800; color: var(--green); }
+    .team-link { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(148,163,184,0.35); text-underline-offset: 3px; }
+    .team-link:hover { color: var(--green); }
 
     .badge {
       display: inline-block;
@@ -106,6 +108,36 @@
     .badge.upcoming { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid var(--blue); }
     .badge.completed { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid var(--green); }
     .badge.stage { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid var(--amber); }
+    .badge.pos { background: rgba(148,163,184,0.15); color: #cbd5e1; border: 1px solid var(--border); }
+
+    .team-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .team-card:hover { border-color: var(--green); }
+
+    .squad-header {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .squad-table { min-width: 0; width: 100%; }
+    .goal-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: var(--green);
+    }
 
     .match-card {
       background: var(--panel-2);
@@ -135,15 +167,15 @@
     .muted { color: var(--muted); font-size: 0.88rem; }
 
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal-bg.open { display: flex; }
     .modal {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      max-width: 560px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
+      max-width: 640px; width: 100%; padding: 20px; max-height: 88vh; overflow-y: auto;
     }
-    .goal-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .goal-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; gap: 8px; }
 
     @media (max-width: 640px) {
       .wrap { padding: 10px; }
@@ -183,6 +215,7 @@
       <nav>
         <button class="active" data-tab="standings" onclick="switchTab('standings')">പോയിന്റ് ടേബിൾ</button>
         <button data-tab="fixtures" onclick="switchTab('fixtures')">ഫിക്സ്ചർ & സ്കോർ</button>
+        <button data-tab="teams" onclick="switchTab('teams')">ടീമുകൾ & സ്ക്വാഡ്</button>
         <button data-tab="scorers" onclick="switchTab('scorers')">ടോപ്പ് സ്കോറർമാർ</button>
         <button id="adminTabBtn" class="hidden" data-tab="admin" onclick="switchTab('admin')">അഡ്മിൻ പാനൽ</button>
       </nav>
@@ -192,6 +225,7 @@
   <main class="wrap">
     <section id="tab-standings" class="card">
       <h2>പോയിന്റ് ടേബിൾ (Group / League Standings)</h2>
+      <p class="muted" style="margin-top:-6px;">ടീമിന്റെ പേരിൽ ക്ലിക്ക് ചെയ്താൽ സ്ക്വാഡും ഗോളുകളും കാണാം.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -226,12 +260,18 @@
       </div>
     </section>
 
+    <section id="tab-teams" class="card hidden">
+      <h2>ടീമുകൾ (Squad Roster)</h2>
+      <p class="muted" style="margin-top:-6px;">ഒരു ടീം ക്ലിക്ക് ചെയ്ത് ആ ടീമിലെ കളിക്കാരുടെ ഗോളുകൾ പരിശോധിക്കുക.</p>
+      <div id="teamsGrid" class="grid-2"></div>
+    </section>
+
     <section id="tab-scorers" class="card hidden">
       <h2>ടോപ്പ് സ്കോറർമാർ (Golden Boot)</h2>
       <div class="table-wrap">
         <table style="min-width:420px;">
           <thead>
-            <tr><th>#</th><th>കളിക്കാരൻ</th><th>ടീം</th><th>ഗോളുകൾ</th></tr>
+            <tr><th>#</th><th>കളിക്കാരൻ</th><th>ടീം</th><th>⚽ ഗോളുകൾ</th></tr>
           </thead>
           <tbody id="scorersBody"></tbody>
         </table>
@@ -267,35 +307,53 @@
             <h2 style="margin-top:18px;">പുതിയ ടീം ചേർക്കുക</h2>
             <div class="form-row">
               <input id="teamNameInput" placeholder="ടീം പേര്" style="flex:1;" />
+              <input id="teamManagerInput" placeholder="മാനേജർ പേര് (ഓപ്ഷണൽ)" style="flex:1;" />
               <button class="primary" onclick="addTeam()">ചേർക്കുക</button>
             </div>
             <div id="teamsAdminList" class="muted"></div>
           </div>
 
           <div class="card">
-            <h2>പുതിയ മത്സരം / ഫിക്സ്ചർ ചേർക്കുക</h2>
+            <h2>ടീം സ്ക്വാഡിലേക്ക് പ്ലെയറെ ചേർക്കുക</h2>
             <div class="form-row">
-              <select id="homeTeamSelect" style="flex:1;"></select>
-              <select id="awayTeamSelect" style="flex:1;"></select>
+              <select id="playerTeamSelect" style="flex:1;" onchange="renderPlayersAdminList()"></select>
+              <input id="playerNumberInput" placeholder="#" style="width:74px;" />
             </div>
             <div class="form-row">
-              <input id="matchDateInput" type="datetime-local" style="flex:1;" />
-              <input id="venueInput" placeholder="ഗ്രൗണ്ട് / വേദി" style="flex:1;" />
-            </div>
-            <div class="form-row">
-              <select id="stageSelect">
-                <option value="group">Group / League</option>
-                <option value="qf">Quarter Final</option>
-                <option value="sf">Semi Final</option>
-                <option value="final">Final</option>
+              <input id="playerNameInput" placeholder="കളിക്കാരന്റെ പേര്" style="flex:1;" />
+              <select id="playerPosInput">
+                <option value="GK">GK</option>
+                <option value="DEF">DEF</option>
+                <option value="MID" selected>MID</option>
+                <option value="FWD">FWD</option>
               </select>
-              <select id="statusSelect">
-                <option value="upcoming">Upcoming</option>
-                <option value="live">Live</option>
-                <option value="completed">Completed</option>
-              </select>
-              <button class="primary" onclick="addMatch()">മത്സരം ചേർക്കുക</button>
+              <button class="primary" onclick="addPlayerToTeam()">പ്ലെയർ ചേർക്കുക</button>
             </div>
+            <div id="playersAdminList" class="muted"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>പുതിയ മത്സരം / ഫിക്സ്ചർ ചേർക്കുക</h2>
+          <div class="form-row">
+            <select id="homeTeamSelect" style="flex:1;"></select>
+            <select id="awayTeamSelect" style="flex:1;"></select>
+            <input id="matchDateInput" type="datetime-local" style="flex:1;" />
+            <input id="venueInput" placeholder="ഗ്രൗണ്ട് / വേദി" style="flex:1;" />
+          </div>
+          <div class="form-row">
+            <select id="stageSelect">
+              <option value="group">Group / League</option>
+              <option value="qf">Quarter Final</option>
+              <option value="sf">Semi Final</option>
+              <option value="final">Final</option>
+            </select>
+            <select id="statusSelect">
+              <option value="upcoming">Upcoming</option>
+              <option value="live">Live</option>
+              <option value="completed">Completed</option>
+            </select>
+            <button class="primary" onclick="addMatch()">മത്സരം ചേർക്കുക</button>
           </div>
         </div>
 
@@ -306,6 +364,29 @@
       </div>
     </section>
   </main>
+
+  <div id="squadModal" class="modal-bg" onclick="if(event.target===this) closeSquadModal()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 id="squadModalTitle" style="margin:0;">SQUAD ROSTER</h2>
+        <button onclick="closeSquadModal()">✕</button>
+      </div>
+      <div id="squadModalHeader" class="squad-header"></div>
+      <div class="table-wrap">
+        <table class="squad-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>PLAYER</th>
+              <th>POS</th>
+              <th style="text-align:right;">⚽</th>
+            </tr>
+          </thead>
+          <tbody id="squadModalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
   <div id="matchModal" class="modal-bg" onclick="if(event.target===this) closeModal()">
     <div class="modal">
@@ -319,8 +400,9 @@
       <div id="modalAdminControls" class="hidden">
         <h3 style="margin:16px 0 8px; font-size:1rem;">പുതിയ ഗോൾ / ഓൺ ഗോൾ ചേർക്കുക</h3>
         <div class="form-row">
-          <select id="goalTeamSelect"></select>
-          <input id="goalScorerInput" placeholder="കളിക്കാരന്റെ പേര്" style="flex:1;" />
+          <select id="goalTeamSelect" onchange="syncGoalScorerOptions()"></select>
+          <input id="goalScorerInput" list="squadScorerSuggestions" placeholder="കളിക്കാരന്റെ പേര്" style="flex:1;" />
+          <datalist id="squadScorerSuggestions"></datalist>
           <input id="goalMinuteInput" placeholder="മിനിറ്റ് (ഉദാ: 24 or 45+2)" style="width:140px;" />
           <select id="goalTypeSelect">
             <option value="GOAL">Goal</option>
@@ -363,6 +445,7 @@
     let currentFilter = "all";
     let currentStageFilter = "all";
     let activeMatchId = null;
+    let activeSquadTeamId = null;
     let adminUnlocked = false;
     let isSaving = false;
     let deferredInstallPrompt = null;
@@ -449,9 +532,7 @@
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === "accepted") {
-          deferredInstallPrompt = null;
-        }
+        if (choice.outcome === "accepted") deferredInstallPrompt = null;
         updateInstallButtonUI();
         return;
       }
@@ -472,19 +553,40 @@
     const DEFAULT_DATA = {
       title: "MHES Football League - Second DC",
       teams: [
-        { id: "t1", name: "ടീം 1" },
-        { id: "t2", name: "ടീം 2" },
-        { id: "t3", name: "ടീം 3" },
-        { id: "t4", name: "ടീം 4" }
+        { id: "t1", name: "ടീം 1", manager: "", players: [] },
+        { id: "t2", name: "ടീം 2", manager: "", players: [] },
+        { id: "t3", name: "ടീം 3", manager: "", players: [] },
+        { id: "t4", name: "ടീം 4", manager: "", players: [] }
       ],
       matches: []
     };
+
+    function normalizeData(rawData) {
+      const base = rawData && typeof rawData === "object" ? rawData : structuredClone(DEFAULT_DATA);
+      const teams = Array.isArray(base.teams) ? base.teams.map(t => ({
+        id: t.id || ("t" + Math.random().toString(36).slice(2, 7)),
+        name: t.name || "Unknown",
+        manager: t.manager || "",
+        players: Array.isArray(t.players) ? t.players.map(p => ({
+          id: p.id || ("p" + Math.random().toString(36).slice(2, 7)),
+          number: p.number ?? "",
+          name: p.name || "",
+          pos: p.pos || "MID"
+        })) : []
+      })) : structuredClone(DEFAULT_DATA.teams);
+      const matches = Array.isArray(base.matches) ? base.matches : [];
+      return {
+        title: base.title || DEFAULT_DATA.title,
+        teams,
+        matches
+      };
+    }
 
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_DATA);
-        return JSON.parse(raw);
+        return normalizeData(JSON.parse(raw));
       } catch {
         return structuredClone(DEFAULT_DATA);
       }
@@ -540,13 +642,13 @@
     }
 
     async function pullCloudData() {
-      if (!FIREBASE_DB_URL || isSaving || activeMatchId) return;
+      if (!FIREBASE_DB_URL || isSaving || activeMatchId || activeSquadTeamId) return;
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/league.json?t=${Date.now()}`);
         if (!res.ok) return;
         const remote = await res.json();
         if (remote && Array.isArray(remote.teams) && Array.isArray(remote.matches)) {
-          db = remote;
+          db = normalizeData(remote);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
           renderAll();
           document.getElementById("syncStatus").textContent = "ലൈവ് സിങ്ക് ഓൺ • എല്ലാവർക്കും ഒരേ സ്കോർ";
@@ -561,8 +663,12 @@
       pushCloudData();
     }
 
+    function getTeam(id) {
+      return db.teams.find(t => t.id === id);
+    }
+
     function teamName(id) {
-      return db.teams.find(t => t.id === id)?.name || "Unknown";
+      return getTeam(id)?.name || "Unknown";
     }
 
     function getMatchScore(match) {
@@ -621,6 +727,19 @@
       return Object.values(map).sort((a, b) => b.goals - a.goals || a.player.localeCompare(b.player));
     }
 
+    function getTeamPlayerGoals(teamId) {
+      const counts = {};
+      for (const m of db.matches) {
+        for (const g of m.goals || []) {
+          if (!g || !g.player || g.type === "OG") continue;
+          if (g.teamId !== teamId) continue;
+          const key = String(g.player).trim().toLowerCase();
+          counts[key] = (counts[key] || 0) + 1;
+        }
+      }
+      return counts;
+    }
+
     function switchTab(tab) {
       if (tab === "admin") {
         if (!isAdminEntryRequested() && !adminUnlocked) return;
@@ -628,7 +747,7 @@
       }
       syncAdminUI();
       document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      for (const id of ["standings", "fixtures", "scorers", "admin"]) {
+      for (const id of ["standings", "fixtures", "teams", "scorers", "admin"]) {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
       }
     }
@@ -650,12 +769,82 @@
       document.getElementById("standingsBody").innerHTML = rows.map((r, i) => `
         <tr>
           <td>${i + 1}</td>
-          <td><strong>${r.name}</strong></td>
+          <td><strong class="team-link" onclick="openSquadModal('${r.id}')">${r.name}</strong></td>
           <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
           <td>${r.gf}</td><td>${r.ga}</td><td>${r.gd > 0 ? "+" + r.gd : r.gd}</td>
           <td class="pts">${r.pts}</td>
         </tr>
       `).join("");
+    }
+
+    function renderTeamsTab() {
+      const grid = document.getElementById("teamsGrid");
+      if (!db.teams.length) {
+        grid.innerHTML = `<p class="muted">ടീമുകൾ ഒന്നും ചേർത്തിട്ടില്ല.</p>`;
+        return;
+      }
+      grid.innerHTML = db.teams.map(t => {
+        const count = (t.players || []).length;
+        return `
+          <div class="team-card" onclick="openSquadModal('${t.id}')">
+            <div>
+              <strong>${t.name}</strong>
+              <div class="muted">${t.manager ? "Manager: " + t.manager + " • " : ""}Squad: ${count} players</div>
+            </div>
+            <span class="badge stage">SQUAD →</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openSquadModal(teamId) {
+      const team = getTeam(teamId);
+      if (!team) return;
+      activeSquadTeamId = teamId;
+
+      const players = [...(team.players || [])].sort((a, b) => {
+        const na = parseInt(a.number, 10);
+        const nb = parseInt(b.number, 10);
+        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+        return String(a.number || "").localeCompare(String(b.number || ""));
+      });
+
+      const goalMap = getTeamPlayerGoals(teamId);
+      const totalGoals = Object.values(goalMap).reduce((sum, n) => sum + n, 0);
+
+      document.getElementById("squadModalTitle").textContent = `${team.name} — SQUAD ROSTER`;
+      document.getElementById("squadModalHeader").innerHTML = `
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong>${team.name}</strong>
+            <div class="muted">${team.manager ? "Manager: " + team.manager : "Manager: —"} • Squad Size: ${players.length} players</div>
+          </div>
+          <div class="goal-stat">⚽ ${totalGoals} Goals</div>
+        </div>
+      `;
+
+      const body = document.getElementById("squadModalBody");
+      if (!players.length) {
+        body.innerHTML = `<tr><td colspan="4" class="muted">ഈ ടീമിൽ കളിക്കാരെ ചേർത്തിട്ടില്ല. അഡ്മിൻ പാനലിൽ ചേർക്കാം.</td></tr>`;
+      } else {
+        body.innerHTML = players.map(p => {
+          const g = goalMap[String(p.name || "").trim().toLowerCase()] || 0;
+          return `
+            <tr>
+              <td><strong>${p.number || "-"}</strong></td>
+              <td><strong>${p.name}</strong></td>
+              <td><span class="badge pos">${p.pos || "MID"}</span></td>
+              <td style="text-align:right;"><span class="goal-stat">⚽ ${g}</span></td>
+            </tr>
+          `;
+        }).join("");
+      }
+      document.getElementById("squadModal").classList.add("open");
+    }
+
+    function closeSquadModal() {
+      document.getElementById("squadModal").classList.remove("open");
+      activeSquadTeamId = null;
     }
 
     function renderFixtures() {
@@ -698,9 +887,29 @@
       const scorers = computeScorers();
       document.getElementById("scorersBody").innerHTML = scorers.length
         ? scorers.map((s, i) => `
-            <tr><td>${i + 1}</td><td><strong>${s.player}</strong></td><td>${teamName(s.teamId)}</td><td class="pts">${s.goals}</td></tr>
+            <tr><td>${i + 1}</td><td><strong>${s.player}</strong></td><td>${teamName(s.teamId)}</td><td class="pts">⚽ ${s.goals}</td></tr>
           `).join("")
         : `<tr><td colspan="4" class="muted">ഗോളുകൾ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.</td></tr>`;
+    }
+
+    function renderPlayersAdminList() {
+      if (!adminUnlocked) return;
+      const teamId = document.getElementById("playerTeamSelect").value;
+      const team = getTeam(teamId);
+      const listEl = document.getElementById("playersAdminList");
+      if (!team) {
+        listEl.innerHTML = "";
+        return;
+      }
+      const players = team.players || [];
+      listEl.innerHTML = players.length
+        ? '<div style="margin-top:8px;">' + players.map(p => `
+            <div class="goal-item">
+              <span><strong>#${p.number || "-"}</strong> ${p.name} <span class="badge pos">${p.pos || "MID"}</span></span>
+              <button class="danger" onclick="deletePlayer('${team.id}', '${p.id}')">ഡിലീറ്റ്</button>
+            </div>
+          `).join("") + '</div>'
+        : `<p class="muted" style="margin-top:8px;">ഈ ടീമിൽ പ്ലെയേഴ്സ് ഇല്ല.</p>`;
     }
 
     function renderAdmin() {
@@ -710,13 +919,26 @@
         '<div style="margin-top:8px;">' +
         db.teams.map(t => `
           <div class="goal-item">
-            <span><strong>${t.name}</strong></span>
-            <button class="danger" onclick="deleteTeam('${t.id}')">ഡിലീറ്റ്</button>
+            <div>
+              <strong>${t.name}</strong>
+              <div class="muted">Manager: ${t.manager || "—"} • Players: ${(t.players || []).length}</div>
+            </div>
+            <div class="form-row" style="margin:0;">
+              <button onclick="editManager('${t.id}')">മാനേജർ</button>
+              <button class="danger" onclick="deleteTeam('${t.id}')">ഡിലീറ്റ്</button>
+            </div>
           </div>
         `).join("") +
         '</div>';
 
+      const prevPlayerTeam = document.getElementById("playerTeamSelect").value;
       const options = db.teams.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+      document.getElementById("playerTeamSelect").innerHTML = options;
+      if (prevPlayerTeam && db.teams.some(t => t.id === prevPlayerTeam)) {
+        document.getElementById("playerTeamSelect").value = prevPlayerTeam;
+      }
+      renderPlayersAdminList();
+
       document.getElementById("homeTeamSelect").innerHTML = options;
       document.getElementById("awayTeamSelect").innerHTML = options;
       if (db.teams.length > 1) document.getElementById("awayTeamSelect").selectedIndex = 1;
@@ -756,6 +978,7 @@
       syncAdminUI();
       updateInstallButtonUI();
       renderStandings();
+      renderTeamsTab();
       renderFixtures();
       renderScorers();
       renderAdmin();
@@ -772,9 +995,45 @@
     function addTeam() {
       if (!adminUnlocked) return;
       const name = document.getElementById("teamNameInput").value.trim();
+      const manager = document.getElementById("teamManagerInput").value.trim();
       if (!name) return;
-      db.teams.push({ id: "t" + Date.now(), name });
+      db.teams.push({ id: "t" + Date.now(), name, manager, players: [] });
       document.getElementById("teamNameInput").value = "";
+      document.getElementById("teamManagerInput").value = "";
+      saveData();
+    }
+
+    function editManager(teamId) {
+      if (!adminUnlocked) return;
+      const team = getTeam(teamId);
+      if (!team) return;
+      const next = prompt("മാനേജർ പേര് നൽകുക:", team.manager || "");
+      if (next === null) return;
+      team.manager = next.trim();
+      saveData();
+    }
+
+    function addPlayerToTeam() {
+      if (!adminUnlocked) return;
+      const teamId = document.getElementById("playerTeamSelect").value;
+      const team = getTeam(teamId);
+      if (!team) return;
+      const number = document.getElementById("playerNumberInput").value.trim();
+      const name = document.getElementById("playerNameInput").value.trim();
+      const pos = document.getElementById("playerPosInput").value;
+      if (!name) return alert("കളിക്കാരന്റെ പേര് നൽകുക.");
+      if (!Array.isArray(team.players)) team.players = [];
+      team.players.push({ id: "p" + Date.now(), number, name, pos });
+      document.getElementById("playerNumberInput").value = "";
+      document.getElementById("playerNameInput").value = "";
+      saveData();
+    }
+
+    function deletePlayer(teamId, playerId) {
+      if (!adminUnlocked) return;
+      const team = getTeam(teamId);
+      if (!team) return;
+      team.players = (team.players || []).filter(p => p.id !== playerId);
       saveData();
     }
 
@@ -829,6 +1088,13 @@
       saveData();
     }
 
+    function syncGoalScorerOptions() {
+      const teamId = document.getElementById("goalTeamSelect").value;
+      const team = getTeam(teamId);
+      const dl = document.getElementById("squadScorerSuggestions");
+      dl.innerHTML = (team?.players || []).map(p => `<option value="${p.name}"></option>`).join("");
+    }
+
     function openMatchModal(matchId) {
       activeMatchId = matchId;
       const m = db.matches.find(x => x.id === matchId);
@@ -841,6 +1107,7 @@
         <option value="${m.homeId}">${teamName(m.homeId)}</option>
         <option value="${m.awayId}">${teamName(m.awayId)}</option>
       `;
+      syncGoalScorerOptions();
       renderModalGoals(m);
       syncAdminUI();
       document.getElementById("matchModal").classList.add("open");
@@ -912,7 +1179,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          db = JSON.parse(reader.result);
+          db = normalizeData(JSON.parse(reader.result));
           saveData();
         } catch {
           alert("ശരിയായ JSON ഫയൽ അല്ല.");
