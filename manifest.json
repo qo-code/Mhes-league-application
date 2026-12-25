@@ -1,7 +1,7 @@
 {
-  "name": "MHES Football League - Second DC",
+  "name": "MHES Football League - 2nd DC",
   "short_name": "MHES League",
-  "description": "പോയിന്റ് ടേബിൾ, ഫിക്സ്ചർ, ലൈവ് സ്കോർ, ടോപ്പ് സ്കോറർമാർ",
+  "description": "Standings, fixtures, live scores, goal minutes, and top scorers",
   "start_url": "/Mhes-league-application/",
   "scope": "/Mhes-league-application/",
   "display": "standalone",
