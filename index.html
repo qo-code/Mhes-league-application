@@ -71,12 +71,55 @@
     button { cursor: pointer; transition: 0.15s ease; }
     button:hover { border-color: var(--green); }
     button.primary { background: var(--green); color: #052e16; border-color: var(--green); font-weight: 700; }
-    button.install-btn {
-      background: var(--panel-2);
-      border-color: var(--border);
-      color: var(--text);
-      font-weight: 600;
+
+    .install-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
     }
+    button.install-btn {
+      background: var(--green);
+      border-color: var(--green);
+      color: #052e16;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .install-caret {
+      font-size: 0.82rem;
+      line-height: 1;
+      padding-left: 2px;
+    }
+    .install-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 210px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      z-index: 40;
+      display: none;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+    }
+    .install-menu.open { display: block; }
+    .install-menu button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 7px;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .install-menu button:hover {
+      background: var(--panel-2);
+      border-color: transparent;
+    }
+
     button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--red); color: #fecaca; }
     nav button.active { background: var(--green); color: #052e16; border-color: var(--green); font-weight: 700; }
 
@@ -206,7 +249,17 @@
           </div>
         </div>
         <div class="form-row" style="margin:0;">
-          <button id="installAppBtn" class="install-btn" onclick="installApp()">Install</button>
+          <div id="installWrap" class="install-wrap">
+            <button id="installAppBtn" class="install-btn" onclick="installApp()">
+              <span id="installBtnLabel">Install</span>
+              <span class="install-caret" onclick="toggleInstallMenu(event)" aria-label="Install options">▾</span>
+            </button>
+            <div id="installMenu" class="install-menu">
+              <button onclick="installApp(); closeInstallMenu();">Install app</button>
+              <button onclick="openInstallHelp(); closeInstallMenu();">Check PWA status</button>
+              <button onclick="resetPwaCache(); closeInstallMenu();">Reset SW &amp; cache</button>
+            </div>
+          </div>
           <div id="adminLockBar" class="form-row hidden" style="margin:0;">
             <button onclick="lockAdmin()">അഡ്മിൻ ലോക്ക് ചെയ്യുക</button>
           </div>
@@ -214,8 +267,8 @@
       </div>
       <nav>
         <button class="active" data-tab="standings" onclick="switchTab('standings')">പോയിന്റ് ടേബിൾ</button>
-        <button data-tab="fixtures" onclick="switchTab('fixtures')">ഫിക്സ്ചർ & സ്കോർ</button>
-        <button data-tab="teams" onclick="switchTab('teams')">ടീമുകൾ & സ്ക്വാഡ്</button>
+        <button data-tab="fixtures" onclick="switchTab('fixtures')">ഫിക്സ്ചർ &amp; സ്കോർ</button>
+        <button data-tab="teams" onclick="switchTab('teams')">ടീമുകൾ &amp; സ്ക്വാഡ്</button>
         <button data-tab="scorers" onclick="switchTab('scorers')">ടോപ്പ് സ്കോറർമാർ</button>
         <button id="adminTabBtn" class="hidden" data-tab="admin" onclick="switchTab('admin')">അഡ്മിൻ പാനൽ</button>
       </nav>
@@ -241,7 +294,7 @@
     <section id="tab-fixtures" class="hidden">
       <div class="card">
         <div class="form-row" style="justify-content:space-between; align-items:center;">
-          <h2 style="margin:0;">ഫിക്സ്ചർ & മത്സര ഫലങ്ങൾ</h2>
+          <h2 style="margin:0;">ഫിക്സ്ചർ &amp; മത്സര ഫലങ്ങൾ</h2>
           <div class="form-row" style="margin:0;">
             <button class="active" data-filter="all" onclick="setFilter('all', this)">എല്ലാം</button>
             <button data-filter="live" onclick="setFilter('live', this)">Live</button>
@@ -287,7 +340,7 @@
 
       <div id="adminContent" class="hidden">
         <div class="card">
-          <h2>ബാക്ക്അപ്പ് & റീസെറ്റ് (അഡ്മിന് മാത്രം)</h2>
+          <h2>ബാക്ക്അപ്പ് &amp; റീസെറ്റ് (അഡ്മിന് മാത്രം)</h2>
           <div class="form-row" style="margin:0;">
             <button onclick="exportJSON()">Export JSON</button>
             <button onclick="document.getElementById('importFile').click()">Import JSON</button>
@@ -358,7 +411,7 @@
         </div>
 
         <div class="card">
-          <h2>സ്കോർ, റൗണ്ട്, സ്റ്റാറ്റസ് & ഗോൾ മിനിറ്റ് മാനേജ് ചെയ്യുക</h2>
+          <h2>സ്കോർ, റൗണ്ട്, സ്റ്റാറ്റസ് &amp; ഗോൾ മിനിറ്റ് മാനേജ് ചെയ്യുക</h2>
           <div id="adminMatchesList"></div>
         </div>
       </div>
@@ -424,7 +477,7 @@
       <p class="muted">ബ്രൗസർ നേറ്റീവ് ഇൻസ്റ്റാൾ ഡയലോഗ് (<code>beforeinstallprompt</code>) ഇതുവരെ ലഭിച്ചിട്ടില്ല. താഴെ പറയുന്നവ പരിശോധിക്കുക:</p>
       <div id="pwaDiagList" class="muted" style="margin:10px 0;"></div>
       <div class="form-row" style="margin-top:14px;">
-        <button class="primary" onclick="resetPwaCache()">SW & കാഷെ റീസെറ്റ് ചെയ്യുക</button>
+        <button class="primary" onclick="resetPwaCache()">SW &amp; കാഷെ റീസെറ്റ് ചെയ്യുക</button>
         <button onclick="closeInstallHelp()">അടയ്ക്കുക</button>
       </div>
     </div>
@@ -459,15 +512,33 @@
       return /iphone|ipad|ipod/.test(ua) && !window.MSStream;
     }
 
+    function toggleInstallMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById("installMenu");
+      if (menu) menu.classList.toggle("open");
+    }
+
+    function closeInstallMenu() {
+      const menu = document.getElementById("installMenu");
+      if (menu) menu.classList.remove("open");
+    }
+
+    document.addEventListener("click", e => {
+      const wrap = document.getElementById("installWrap");
+      if (wrap && !wrap.contains(e.target)) closeInstallMenu();
+    });
+
     function updateInstallButtonUI() {
-      const btn = document.getElementById("installAppBtn");
-      if (!btn) return;
+      const wrap = document.getElementById("installWrap");
+      const label = document.getElementById("installBtnLabel");
+      if (!wrap || !label) return;
       if (isStandaloneApp()) {
-        btn.classList.add("hidden");
+        wrap.classList.add("hidden");
+        closeInstallMenu();
         return;
       }
-      btn.classList.remove("hidden");
-      btn.textContent = "Install";
+      wrap.classList.remove("hidden");
+      label.textContent = "Install";
     }
 
     window.addEventListener("beforeinstallprompt", e => {
@@ -478,7 +549,8 @@
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-      document.getElementById("installAppBtn").classList.add("hidden");
+      document.getElementById("installWrap").classList.add("hidden");
+      closeInstallMenu();
     });
 
     async function runPwaDiagnostics() {
