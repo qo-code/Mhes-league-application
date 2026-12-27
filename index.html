@@ -148,23 +148,58 @@
     .bracket-win { color: var(--green); }
     .pen-note { font-size: 0.8rem; color: #fcd34d; margin-top: 4px; font-weight: 700; }
 
-    .table-wrap {
+    /* Main Point Table — locked single-screen fit (no swipe) */
+    .main-table-wrap {
+      width: 100%;
+      overflow-x: clip;
+    }
+    table.main-standings-table {
+      width: 100%;
+      min-width: 0;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    table.main-standings-table th, table.main-standings-table td {
+      padding: 9px 3px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.86rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    table.main-standings-table th:first-child, table.main-standings-table td:first-child { width: 6%; }
+    table.main-standings-table th:nth-child(2), table.main-standings-table td:nth-child(2) { text-align: left; width: 32%; }
+    table.main-standings-table th:last-child, table.main-standings-table td:last-child { width: 10%; }
+
+    /* Group A & Group B Tables — swipe unlocked */
+    .group-table-wrap {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
     }
-    table.standings-table { width: 100%; min-width: 560px; border-collapse: collapse; }
-    table.standings-table th, table.standings-table td {
-      padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: center; font-size: 0.94rem;
+    table.group-standings-table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+    }
+    table.group-standings-table th, table.group-standings-table td {
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.94rem;
       white-space: nowrap;
     }
-    table.standings-table th:nth-child(2), table.standings-table td:nth-child(2) { text-align: left; }
+    table.group-standings-table th:nth-child(2), table.group-standings-table td:nth-child(2) { text-align: left; }
+
     th { color: var(--muted); font-weight: 600; }
     .pts { font-weight: 800; color: var(--green); }
-    .team-cell { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    .team-cell { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; max-width: 100%; }
+    .team-cell span, .team-cell strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .team-cell:hover strong { color: var(--green); }
-    .team-thumb { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); flex-shrink: 0; }
+    .team-thumb { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); flex-shrink: 0; }
 
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
     .badge.live { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid var(--red); }
@@ -222,16 +257,16 @@
 
     @media (max-width: 720px) {
       .wrap { padding: 8px; }
-      .card { padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+      .card { padding: 10px; border-radius: 12px; margin-bottom: 12px; }
       h2 { font-size: 1.06rem; }
       .brand h1 { font-size: 1.04rem; }
       .brand-logo { width: 38px; height: 38px; }
       nav { gap: 5px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 3px; }
       nav button { white-space: nowrap; font-size: 0.82rem; padding: 6px 9px; }
       .grid-2, .groups-row, .bracket-grid { grid-template-columns: 1fr; gap: 12px; }
-      table.standings-table { min-width: 540px; }
-      table.standings-table th, table.standings-table td { padding: 8px 6px; font-size: 0.86rem; }
-      .team-thumb { width: 22px; height: 22px; }
+      table.main-standings-table th, table.main-standings-table td { padding: 8px 2px; font-size: 0.72rem; }
+      table.main-standings-table th:nth-child(2), table.main-standings-table td:nth-child(2) { width: 30%; }
+      .team-thumb { width: 18px; height: 18px; }
       .form-row > * { flex: 1 1 100%; }
     }
   </style>
@@ -288,8 +323,8 @@
     <section id="tab-standings" class="hidden">
       <div class="card">
         <h2>Point Table</h2>
-        <div class="table-wrap">
-          <table class="standings-table">
+        <div class="main-table-wrap">
+          <table class="main-standings-table">
             <thead>
               <tr>
                 <th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
@@ -304,8 +339,8 @@
       <div class="groups-row">
         <div class="card">
           <h2>Group A</h2>
-          <div class="table-wrap">
-            <table class="standings-table">
+          <div class="group-table-wrap">
+            <table class="group-standings-table">
               <thead>
                 <tr>
                   <th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
@@ -319,8 +354,8 @@
 
         <div class="card">
           <h2>Group B</h2>
-          <div class="table-wrap">
-            <table class="standings-table">
+          <div class="group-table-wrap">
+            <table class="group-standings-table">
               <thead>
                 <tr>
                   <th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
@@ -368,7 +403,7 @@
 
     <section id="tab-scorers" class="card hidden">
       <h2>Top Scorers &amp; Discipline</h2>
-      <div class="table-wrap">
+      <div class="group-table-wrap">
         <table class="squad-table">
           <thead>
             <tr><th>#</th><th>Player</th><th>Team</th><th>⚽</th><th>YC</th><th>RC</th></tr>
@@ -392,7 +427,7 @@
             <button onclick="loadAnalyticsAdmin()">Refresh Analytics</button>
           </div>
           <div id="analyticsSummary" class="grid-2" style="margin-bottom:12px;"></div>
-          <div class="table-wrap">
+          <div class="group-table-wrap">
             <table class="squad-table">
               <thead>
                 <tr><th>ID</th><th>OS</th><th>Inst</th><th>Visits</th><th>Time</th><th>Last Seen</th></tr>
@@ -551,7 +586,7 @@
         <button onclick="closeSquadModal()">✕</button>
       </div>
       <div id="squadModalHeader" class="squad-header"></div>
-      <div class="table-wrap">
+      <div class="group-table-wrap">
         <table class="squad-table">
           <thead>
             <tr><th>#</th><th>PLAYER</th><th>POS</th><th style="text-align:right;">⚽</th><th style="text-align:right;">YC</th><th style="text-align:right;">RC</th></tr>
