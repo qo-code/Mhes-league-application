@@ -73,7 +73,6 @@
     button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--red); color: #fecaca; }
     nav button.active { background: var(--green); color: #052e16; border-color: var(--green); font-weight: 700; }
 
-    /* Winners Celebration Banner */
     @keyframes winnerPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35), 0 12px 28px rgba(0,0,0,0.35); transform: translateY(0); }
       50% { box-shadow: 0 0 28px 4px rgba(34, 197, 94, 0.35), 0 14px 32px rgba(0,0,0,0.45); transform: translateY(-2px); }
@@ -89,7 +88,6 @@
     .winner-tag { display: inline-block; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; padding: 2px 10px; border-radius: 999px; background: #fbbf24; color: #1c1917; }
     .winner-name { margin: 4px 0 0; font-size: 1.35rem; font-weight: 900; color: #fef08a; }
 
-    /* Yellow / Red Card Overlay Animation */
     @keyframes cardFlipIn {
       0% { opacity: 0; transform: scale(0.55) rotateY(-65deg); }
       60% { opacity: 1; transform: scale(1.06) rotateY(8deg); }
@@ -124,9 +122,7 @@
       box-shadow: 0 12px 26px rgba(0,0,0,0.45);
       border: 2px solid rgba(255,255,255,0.45);
     }
-    .card-alert-box.red .ref-card-shape {
-      background: linear-gradient(145deg, #f87171, #dc2626);
-    }
+    .card-alert-box.red .ref-card-shape { background: linear-gradient(145deg, #f87171, #dc2626); }
     .card-alert-title { margin: 0; font-size: 1.45rem; font-weight: 900; color: #fef08a; }
     .card-alert-box.red .card-alert-title { color: #fca5a5; }
     .card-alert-player { margin: 8px 0 4px; font-size: 1.18rem; font-weight: 800; color: #fff; }
@@ -274,16 +270,44 @@
       <button id="winnerSquadBtn" class="primary">View Winner Squad</button>
     </div>
 
-    <section id="tab-standings" class="card">
-      <h2>Point Table (Group / League Standings)</h2>
-      <p class="muted" style="margin-top:-6px;">Click any team name to view squad roster, logo, goals, and cards.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>
-          </thead>
-          <tbody id="standingsBody"></tbody>
-        </table>
+    <section id="tab-standings" class="hidden">
+      <div class="card">
+        <h2>Full Point Table (Overall Standings)</h2>
+        <p class="muted" style="margin-top:-6px;">Click any team name to view squad roster, logo, goals, and cards.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Team</th><th>Grp</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>
+            </thead>
+            <tbody id="fullStandingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Group A Point Table</h2>
+          <div class="table-wrap">
+            <table style="min-width:540px;">
+              <thead>
+                <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>
+              </thead>
+              <tbody id="groupABody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Group B Point Table</h2>
+          <div class="table-wrap">
+            <table style="min-width:540px;">
+              <thead>
+                <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>
+              </thead>
+              <tbody id="groupBBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -340,6 +364,22 @@
 
       <div id="adminContent" class="hidden">
         <div class="card">
+          <div class="form-row" style="justify-content:space-between; align-items:center;">
+            <h2 style="margin:0;">Visitors, Installs &amp; Watch Time (Admin Only)</h2>
+            <button onclick="loadAnalyticsAdmin()">Refresh Analytics</button>
+          </div>
+          <div id="analyticsSummary" class="grid-2" style="margin-bottom:12px;"></div>
+          <div class="table-wrap">
+            <table style="min-width:640px;">
+              <thead>
+                <tr><th>Visitor ID</th><th>Device / OS</th><th>Installed</th><th>Visits</th><th>Total Time</th><th>Last Seen</th></tr>
+              </thead>
+              <tbody id="analyticsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
           <h2>Card Alert Animation (Admin Only)</h2>
           <div class="form-row">
             <select id="alertTeamSelect" style="flex:1;"></select>
@@ -388,6 +428,10 @@
             <h2 style="margin-top:18px;">Add New Team</h2>
             <div class="form-row">
               <input id="teamNameInput" placeholder="Team name" style="flex:1;" />
+              <select id="teamGroupInput">
+                <option value="A">Group A</option>
+                <option value="B">Group B</option>
+              </select>
               <input id="teamManagerInput" placeholder="Manager name (optional)" style="flex:1;" />
               <button class="primary" onclick="addTeam()">Add</button>
             </div>
@@ -541,6 +585,11 @@
     const BRAND_SUBTITLE = "MHS Football League 2nd DC presents";
     const STAGE_LABELS = { group: "GROUP", qf: "QUARTER FINAL", sf: "SEMI FINAL", final: "FINAL" };
 
+    const VISITOR_ID_KEY = "mhes_visitor_id_v1";
+    const VISITOR_VISITS_KEY = "mhes_visitor_visits_v1";
+    let sessionStartMs = Date.now();
+    let lastHeartbeatSentSec = 0;
+
     let currentFilter = "all";
     let currentStageFilter = "all";
     let activeMatchId = null;
@@ -566,7 +615,7 @@
       wrap.classList.remove("hidden"); label.textContent = "Install";
     }
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; updateInstallButtonUI(); });
-    window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; document.getElementById("installWrap").classList.add("hidden"); closeInstallMenu(); });
+    window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; document.getElementById("installWrap").classList.add("hidden"); closeInstallMenu(); sendVisitorTelemetry(true, 0); });
 
     async function runAdminPwaDiagnostics() {
       const checks = [];
@@ -598,19 +647,22 @@
       winnerTeamId: "",
       cardAlert: null,
       teams: [
-        { id: "t1", name: "Team 1", manager: "", logo: "./logo.png", players: [] },
-        { id: "t2", name: "Team 2", manager: "", logo: "./logo.png", players: [] },
-        { id: "t3", name: "Team 3", manager: "", logo: "./logo.png", players: [] },
-        { id: "t4", name: "Team 4", manager: "", logo: "./logo.png", players: [] }
+        { id: "t1", name: "Team 1", group: "A", manager: "", logo: "./logo.png", players: [] },
+        { id: "t2", name: "Team 2", group: "A", manager: "", logo: "./logo.png", players: [] },
+        { id: "t3", name: "Team 3", group: "B", manager: "", logo: "./logo.png", players: [] },
+        { id: "t4", name: "Team 4", group: "B", manager: "", logo: "./logo.png", players: [] }
       ],
       matches: []
     };
 
     function normalizeData(rawData) {
       const base = rawData && typeof rawData === "object" ? rawData : structuredClone(DEFAULT_DATA);
-      const teams = Array.isArray(base.teams) ? base.teams.map(t => ({
+      const teams = Array.isArray(base.teams) ? base.teams.map((t, idx) => ({
         id: t.id || ("t" + Math.random().toString(36).slice(2, 7)),
-        name: t.name || "Unknown", manager: t.manager || "", logo: t.logo || "./logo.png",
+        name: t.name || "Unknown",
+        group: (t.group === "B" ? "B" : (t.group === "A" ? "A" : (idx % 2 === 0 ? "A" : "B"))),
+        manager: t.manager || "",
+        logo: t.logo || "./logo.png",
         players: Array.isArray(t.players) ? t.players.map(p => ({ id: p.id || ("p" + Math.random().toString(36).slice(2, 7)), number: p.number ?? "", name: p.name || "", pos: p.pos || "MID" })) : []
       })) : structuredClone(DEFAULT_DATA.teams);
       const matches = Array.isArray(base.matches) ? base.matches.map(m => ({
@@ -638,10 +690,7 @@
       clearTimeout(cardAlertTimer);
       cardAlertTimer = setTimeout(closeCardAlert, 4500);
     }
-    function closeCardAlert() {
-      clearTimeout(cardAlertTimer);
-      document.getElementById("cardAlertOverlay").classList.remove("open");
-    }
+    function closeCardAlert() { clearTimeout(cardAlertTimer); document.getElementById("cardAlertOverlay").classList.remove("open"); }
     function checkIncomingCardAlert() {
       const a = db.cardAlert;
       if (!a || !a.id || a.id === lastSeenAlertId) return;
@@ -657,10 +706,7 @@
       const type = document.getElementById("alertTypeSelect").value;
       if (!player) return alert("Enter player name.");
       const alertObj = { id: "ca_" + Date.now(), teamId, teamName: teamName(teamId), player, minute, type, createdAt: Date.now() };
-      db.cardAlert = alertObj;
-      lastSeenAlertId = alertObj.id;
-      saveData();
-      showCardOverlay(alertObj);
+      db.cardAlert = alertObj; lastSeenAlertId = alertObj.id; saveData(); showCardOverlay(alertObj);
     }
 
     function syncAdminUI() {
@@ -675,7 +721,7 @@
       const entered = prompt("Enter Admin PIN:");
       if (entered === null) return false;
       if (entered !== ADMIN_PIN) { alert("Invalid PIN!"); return false; }
-      adminUnlocked = true; syncAdminUI(); renderAll(); runAdminPwaDiagnostics(); return true;
+      adminUnlocked = true; syncAdminUI(); renderAll(); runAdminPwaDiagnostics(); loadAnalyticsAdmin(); return true;
     }
     function lockAdmin() { adminUnlocked = false; syncAdminUI(); switchTab("standings"); }
 
@@ -700,8 +746,7 @@
         if (remote && Array.isArray(remote.teams) && Array.isArray(remote.matches)) {
           db = normalizeData(remote);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-          renderAll();
-          checkIncomingCardAlert();
+          renderAll(); checkIncomingCardAlert();
           document.getElementById("syncStatus").textContent = BRAND_SUBTITLE;
         }
       } catch {}
@@ -743,15 +788,22 @@
       return match.shootout?.enabled ? `${base} (PEN ${match.shootout.home}-${match.shootout.away})` : base;
     }
 
-    function computeStandings() {
+    function computeStandingsForTeams(teamList) {
       const map = {};
-      for (const t of db.teams) map[t.id] = { id: t.id, name: t.name, logo: t.logo || "./logo.png", p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 };
+      for (const t of teamList) map[t.id] = { id: t.id, name: t.name, group: t.group || "A", logo: t.logo || "./logo.png", p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 };
       for (const m of db.matches) {
         if (m.status !== "completed" || (m.stage || "group") !== "group") continue;
-        const h = map[m.homeId], a = map[m.awayId]; if (!h || !a) continue;
+        const h = map[m.homeId], a = map[m.awayId];
+        if (!h && !a) continue;
         const { home, away } = getMatchScore(m);
-        h.p++; a.p++; h.gf += home; h.ga += away; a.gf += away; a.ga += home;
-        if (home > away) { h.w++; h.pts += 3; a.l++; } else if (away > home) { a.w++; a.pts += 3; h.l++; } else { h.d++; a.d++; h.pts += 1; a.pts += 1; }
+        if (h) {
+          h.p++; h.gf += home; h.ga += away;
+          if (home > away) { h.w++; h.pts += 3; } else if (home === away) { h.d++; h.pts += 1; } else { h.l++; }
+        }
+        if (a) {
+          a.p++; a.gf += away; a.ga += home;
+          if (away > home) { a.w++; a.pts += 3; } else if (away === home) { a.d++; a.pts += 1; } else { a.l++; }
+        }
       }
       return Object.values(map).map(r => ({ ...r, gd: r.gf - r.ga })).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.name.localeCompare(b.name));
     }
@@ -784,7 +836,7 @@
     }
 
     function switchTab(tab) {
-      if (tab === "admin") { if (!isAdminEntryRequested() && !adminUnlocked) return; if (!adminUnlocked && !promptAdminUnlock()) return; runAdminPwaDiagnostics(); }
+      if (tab === "admin") { if (!isAdminEntryRequested() && !adminUnlocked) return; if (!adminUnlocked && !promptAdminUnlock()) return; runAdminPwaDiagnostics(); loadAnalyticsAdmin(); }
       syncAdminUI();
       document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       for (const id of ["standings", "bracket", "fixtures", "teams", "scorers", "admin"]) document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
@@ -803,13 +855,29 @@
     }
 
     function renderStandings() {
-      document.getElementById("standingsBody").innerHTML = computeStandings().map((r, i) => `
+      const fullRows = computeStandingsForTeams(db.teams);
+      document.getElementById("fullStandingsBody").innerHTML = fullRows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><span class="team-cell" onclick="openSquadModal('${r.id}')"><img class="team-thumb" src="${r.logo}" alt="${r.name}" /><strong>${r.name}</strong></span></td>
+          <td><span class="badge pos">${r.group}</span></td>
+          <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gd > 0 ? "+" + r.gd : r.gd}</td><td class="pts">${r.pts}</td>
+        </tr>
+      `).join("");
+
+      const groupARows = computeStandingsForTeams(db.teams.filter(t => t.group === "A"));
+      const groupBRows = computeStandingsForTeams(db.teams.filter(t => t.group === "B"));
+
+      const renderGroupRows = rows => rows.length ? rows.map((r, i) => `
         <tr>
           <td>${i + 1}</td>
           <td><span class="team-cell" onclick="openSquadModal('${r.id}')"><img class="team-thumb" src="${r.logo}" alt="${r.name}" /><strong>${r.name}</strong></span></td>
           <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gd > 0 ? "+" + r.gd : r.gd}</td><td class="pts">${r.pts}</td>
         </tr>
-      `).join("");
+      `).join("") : `<tr><td colspan="10" class="muted">No teams in this group.</td></tr>`;
+
+      document.getElementById("groupABody").innerHTML = renderGroupRows(groupARows);
+      document.getElementById("groupBBody").innerHTML = renderGroupRows(groupBRows);
     }
 
     function renderBracket() {
@@ -839,7 +907,7 @@
         <div class="team-card" onclick="openSquadModal('${t.id}')">
           <div class="team-cell" style="cursor:pointer;">
             <img class="team-thumb" style="width:40px;height:40px;" src="${t.logo || "./logo.png"}" alt="${t.name}" />
-            <div><strong>${t.name}</strong><div class="muted">${t.manager ? "Manager: " + t.manager + " • " : ""}Squad: ${(t.players || []).length} players</div></div>
+            <div><strong>${t.name}</strong><div class="muted">Group ${t.group || "A"}${t.manager ? " • Manager: " + t.manager : ""} • Squad: ${(t.players || []).length} players</div></div>
           </div>
           <span class="badge stage">SQUAD →</span>
         </div>
@@ -855,7 +923,7 @@
       document.getElementById("squadModalTitle").textContent = `${team.name} — SQUAD ROSTER`;
       document.getElementById("squadModalHeader").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div class="team-cell" style="cursor:default;"><img class="team-thumb" style="width:46px;height:46px;" src="${team.logo || "./logo.png"}" alt="${team.name}" /><div><strong>${team.name}</strong><div class="muted">${team.manager ? "Manager: " + team.manager : "Manager: —"} • ${players.length} players</div></div></div>
+          <div class="team-cell" style="cursor:default;"><img class="team-thumb" style="width:46px;height:46px;" src="${team.logo || "./logo.png"}" alt="${team.name}" /><div><strong>${team.name}</strong><div class="muted">Group ${team.group || "A"}${team.manager ? " • Manager: " + team.manager : ""} • ${players.length} players</div></div></div>
           <div class="stat-num"><span class="stat-g">⚽ ${totals.g}</span> • <span class="stat-yc">YC ${totals.yc}</span> • <span class="stat-rc">RC ${totals.rc}</span></div>
         </div>
       `;
@@ -905,6 +973,11 @@
       const url = prompt("Enter logo URL or ./logo.png:", t.logo || "./logo.png");
       if (url !== null) { t.logo = url.trim() || "./logo.png"; saveData(); }
     }
+    function toggleTeamGroup(teamId) {
+      if (!adminUnlocked) return; const t = getTeam(teamId); if (!t) return;
+      t.group = t.group === "A" ? "B" : "A";
+      saveData();
+    }
     function saveWinnerTeam() { if (!adminUnlocked) return; db.winnerTeamId = document.getElementById("winnerTeamSelect").value; saveData(); }
     function clearWinnerTeam() { if (!adminUnlocked) return; db.winnerTeamId = ""; saveData(); }
 
@@ -927,8 +1000,8 @@
 
       document.getElementById("teamsAdminList").innerHTML = '<div style="margin-top:8px;">' + db.teams.map(t => `
         <div class="goal-item">
-          <div class="team-cell" style="cursor:default;"><img class="team-thumb" src="${t.logo || "./logo.png"}" alt="${t.name}" /><div><strong>${t.name}</strong><div class="muted">Manager: ${t.manager || "—"} • Players: ${(t.players || []).length}</div></div></div>
-          <div class="form-row" style="margin:0;"><button onclick="triggerTeamLogoUpload('${t.id}')">Upload Logo</button><button onclick="editTeamLogoUrl('${t.id}')">Logo URL</button><button onclick="editManager('${t.id}')">Manager</button><button class="danger" onclick="deleteTeam('${t.id}')">Delete</button></div>
+          <div class="team-cell" style="cursor:default;"><img class="team-thumb" src="${t.logo || "./logo.png"}" alt="${t.name}" /><div><strong>${t.name}</strong><div class="muted">Group ${t.group || "A"} • Manager: ${t.manager || "—"} • Players: ${(t.players || []).length}</div></div></div>
+          <div class="form-row" style="margin:0;"><button onclick="toggleTeamGroup('${t.id}')">Group A/B</button><button onclick="triggerTeamLogoUpload('${t.id}')">Upload Logo</button><button onclick="editTeamLogoUrl('${t.id}')">Logo URL</button><button onclick="editManager('${t.id}')">Manager</button><button class="danger" onclick="deleteTeam('${t.id}')">Delete</button></div>
         </div>
       `).join("") + '</div>';
 
@@ -962,7 +1035,15 @@
     }
 
     function saveTitle() { if (!adminUnlocked) return; const v = document.getElementById("titleInput").value.trim(); if (v) { db.title = v; saveData(); } }
-    function addTeam() { if (!adminUnlocked) return; const name = document.getElementById("teamNameInput").value.trim(); const manager = document.getElementById("teamManagerInput").value.trim(); if (!name) return; db.teams.push({ id: "t" + Date.now(), name, manager, logo: "./logo.png", players: [] }); document.getElementById("teamNameInput").value = ""; document.getElementById("teamManagerInput").value = ""; saveData(); }
+    function addTeam() {
+      if (!adminUnlocked) return;
+      const name = document.getElementById("teamNameInput").value.trim();
+      const group = document.getElementById("teamGroupInput").value === "B" ? "B" : "A";
+      const manager = document.getElementById("teamManagerInput").value.trim();
+      if (!name) return;
+      db.teams.push({ id: "t" + Date.now(), name, group, manager, logo: "./logo.png", players: [] });
+      document.getElementById("teamNameInput").value = ""; document.getElementById("teamManagerInput").value = ""; saveData();
+    }
     function editManager(id) { if (!adminUnlocked) return; const t = getTeam(id); if (!t) return; const n = prompt("Enter manager name:", t.manager || ""); if (n !== null) { t.manager = n.trim(); saveData(); } }
     function addPlayerToTeam() { if (!adminUnlocked) return; const t = getTeam(document.getElementById("playerTeamSelect").value); if (!t) return; const number = document.getElementById("playerNumberInput").value.trim(); const name = document.getElementById("playerNameInput").value.trim(); const pos = document.getElementById("playerPosInput").value; if (!name) return alert("Enter player name."); t.players.push({ id: "p" + Date.now(), number, name, pos }); document.getElementById("playerNumberInput").value = ""; document.getElementById("playerNameInput").value = ""; saveData(); }
     function deletePlayer(tid, pid) { if (!adminUnlocked) return; const t = getTeam(tid); if (!t) return; t.players = t.players.filter(p => p.id !== pid); saveData(); }
@@ -1008,11 +1089,85 @@
     function deleteGoal(gid) { if (!adminUnlocked) return; const m = db.matches.find(x => x.id === activeMatchId); if (!m) return; m.goals = m.goals.filter(g => g.id !== gid); saveData(); openMatchModal(m.id); }
     function saveShootout() { if (!adminUnlocked) return; const m = db.matches.find(x => x.id === activeMatchId); if (!m) return; m.shootout = { enabled: document.getElementById("penEnabledInput").checked, home: Math.max(0, Number(document.getElementById("penHomeInput").value || 0)), away: Math.max(0, Number(document.getElementById("penAwayInput").value || 0)) }; saveData(); openMatchModal(m.id); }
     function closeModal() { document.getElementById("matchModal").classList.remove("open"); activeMatchId = null; }
-    function exportJSON() { if (!adminUnlocked) return; const b = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "football-league-backup.json"; a.click(); }
-    function importJSON(e) { if (!adminUnlocked) return; const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { db = normalizeData(JSON.parse(r.result)); saveData(); } catch { alert("Invalid JSON file."); } }; r.readAsText(f); }
+
+    function exportJSON() {
+      if (!adminUnlocked) return;
+      const b = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "football-league-backup.json"; a.click();
+    }
+    function importJSON(e) {
+      if (!adminUnlocked) return;
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { db = normalizeData(JSON.parse(r.result)); saveData(); } catch { alert("Invalid JSON file."); } };
+      r.readAsText(f);
+    }
     function resetDemo() { if (!adminUnlocked || !confirm("Reset to demo data?")) return; db = structuredClone(DEFAULT_DATA); saveData(); }
 
-    renderAll(); pullCloudData(); setInterval(pullCloudData, 15000);
+    function getOrCreateVisitorId() {
+      let id = localStorage.getItem(VISITOR_ID_KEY);
+      if (!id) { id = "v_" + Math.random().toString(36).slice(2, 8) + "_" + Date.now().toString(36).slice(-4); localStorage.setItem(VISITOR_ID_KEY, id); }
+      return id;
+    }
+    function detectDeviceOS() {
+      const ua = navigator.userAgent.toLowerCase();
+      if (/iphone|ipad|ipod/.test(ua)) return "iOS";
+      if (/android/.test(ua)) return "Android";
+      if (/macintosh|mac os x/.test(ua)) return "macOS";
+      if (/windows/.test(ua)) return "Windows";
+      if (/linux/.test(ua)) return "Linux";
+      return "Other";
+    }
+    function formatDurationHm(totalSeconds) {
+      const sec = Math.max(0, Math.floor(Number(totalSeconds || 0)));
+      const hrs = Math.floor(sec / 3600); const mins = Math.floor((sec % 3600) / 60);
+      return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m ${sec % 60}s`;
+    }
+    async function sendVisitorTelemetry(markInstalled = false, deltaSec = 0) {
+      if (!FIREBASE_DB_URL) return;
+      const vid = getOrCreateVisitorId(); const endpoint = `${FIREBASE_DB_URL}/analytics/visitors/${vid}.json`;
+      try {
+        const res = await fetch(endpoint); const existing = res.ok ? await res.json() : null;
+        const visitsCount = Number(localStorage.getItem(VISITOR_VISITS_KEY) || "0");
+        const payload = {
+          id: vid, os: detectDeviceOS(), installed: Boolean(existing?.installed || isStandaloneApp() || markInstalled),
+          visits: Math.max(Number(existing?.visits || 0), visitsCount),
+          durationSec: Number(existing?.durationSec || 0) + Math.max(0, Math.floor(deltaSec)),
+          firstSeen: existing?.firstSeen || new Date().toISOString(), lastSeen: new Date().toISOString()
+        };
+        await fetch(endpoint, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      } catch {}
+    }
+    function initAnalyticsTracking() {
+      const nextVisits = Number(localStorage.getItem(VISITOR_VISITS_KEY) || "0") + 1;
+      localStorage.setItem(VISITOR_VISITS_KEY, String(nextVisits)); sendVisitorTelemetry(isStandaloneApp(), 0);
+      setInterval(() => { const elapsedSec = Math.floor((Date.now() - sessionStartMs) / 1000); const delta = elapsedSec - lastHeartbeatSentSec; if (delta >= 30) { lastHeartbeatSentSec = elapsedSec; sendVisitorTelemetry(isStandaloneApp(), delta); } }, 30000);
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { const elapsedSec = Math.floor((Date.now() - sessionStartMs) / 1000); const delta = elapsedSec - lastHeartbeatSentSec; if (delta > 0) { lastHeartbeatSentSec = elapsedSec; sendVisitorTelemetry(isStandaloneApp(), delta); } } });
+    }
+    async function loadAnalyticsAdmin() {
+      if (!adminUnlocked || !FIREBASE_DB_URL) return;
+      const summaryEl = document.getElementById("analyticsSummary"); const bodyEl = document.getElementById("analyticsBody");
+      if (!summaryEl || !bodyEl) return;
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/analytics/visitors.json?t=${Date.now()}`); const data = res.ok ? await res.json() : null;
+        const rows = data && typeof data === "object" ? Object.values(data) : [];
+        const totalVisitors = rows.length; const totalVisits = rows.reduce((s, r) => s + Number(r.visits || 0), 0);
+        const installedCount = rows.filter(r => r.installed).length; const androidCount = rows.filter(r => r.os === "Android").length;
+        const iosCount = rows.filter(r => r.os === "iOS").length; const totalSec = rows.reduce((s, r) => s + Number(r.durationSec || 0), 0);
+        summaryEl.innerHTML = `
+          <div class="card" style="margin:0;"><div class="muted">Unique Devices / Total Visits</div><strong style="font-size:1.25rem; color:var(--green);">${totalVisitors} / ${totalVisits}</strong><div class="muted">Installed: ${installedCount}</div></div>
+          <div class="card" style="margin:0;"><div class="muted">Android / iOS • Total Watch Time</div><strong style="font-size:1.25rem; color:var(--blue);">${androidCount} / ${iosCount}</strong><div class="muted">${formatDurationHm(totalSec)}</div></div>
+        `;
+        rows.sort((a, b) => String(b.lastSeen || "").localeCompare(String(a.lastSeen || "")));
+        bodyEl.innerHTML = rows.length ? rows.map(r => `<tr><td><code>${r.id || "-"}</code></td><td><span class="badge pos">${r.os || "Other"}</span></td><td>${r.installed ? '<span class="badge completed">YES</span>' : '<span class="muted">No</span>'}</td><td>${Number(r.visits || 0)}</td><td class="pts">${formatDurationHm(r.durationSec || 0)}</td><td class="muted">${r.lastSeen ? new Date(r.lastSeen).toLocaleString() : "-"}</td></tr>`).join("") : `<tr><td colspan="6" class="muted">No analytics data recorded yet.</td></tr>`;
+      } catch { bodyEl.innerHTML = `<tr><td colspan="6" class="muted">Failed to load analytics from Firebase.</td></tr>`; }
+    }
+
+    renderAll();
+    switchTab("standings");
+    pullCloudData();
+    initAnalyticsTracking();
+    setInterval(pullCloudData, 15000);
   </script>
 </body>
 </html>
