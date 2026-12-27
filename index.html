@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#131c2e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -31,7 +31,6 @@
       max-width: 100%;
       overflow-x: clip;
       overscroll-behavior-x: none;
-      touch-action: pan-y;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: linear-gradient(180deg, #090f1b 0%, var(--bg) 100%);
       color: var(--text);
@@ -139,12 +138,7 @@
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     h2 { margin: 0 0 10px; font-size: 1.14rem; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-    .groups-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      align-items: start;
-    }
+    .groups-row { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .bracket-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
     .bracket-col { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .bracket-col h3 { margin: 0 0 10px; font-size: 0.98rem; color: var(--amber); }
@@ -154,19 +148,21 @@
     .bracket-win { color: var(--green); }
     .pen-note { font-size: 0.8rem; color: #fcd34d; margin-top: 4px; font-weight: 700; }
 
-    .table-wrap { width: 100%; overflow-x: clip; }
-    table.standings-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    table.standings-table th, table.standings-table td {
-      padding: 10px 6px; border-bottom: 1px solid var(--border); text-align: center; font-size: 0.95rem;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
     }
-    table.standings-table th:nth-child(2), table.standings-table td:nth-child(2) { text-align: left; width: 42%; }
-    table.standings-table th:first-child, table.standings-table td:first-child { width: 7%; }
-    table.standings-table th:last-child, table.standings-table td:last-child { width: 11%; }
+    table.standings-table { width: 100%; min-width: 560px; border-collapse: collapse; }
+    table.standings-table th, table.standings-table td {
+      padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: center; font-size: 0.94rem;
+      white-space: nowrap;
+    }
+    table.standings-table th:nth-child(2), table.standings-table td:nth-child(2) { text-align: left; }
     th { color: var(--muted); font-weight: 600; }
     .pts { font-weight: 800; color: var(--green); }
-    .team-cell { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; max-width: 100%; }
-    .team-cell span, .team-cell strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .team-cell { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
     .team-cell:hover strong { color: var(--green); }
     .team-thumb { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); flex-shrink: 0; }
 
@@ -233,9 +229,8 @@
       nav { gap: 5px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 3px; }
       nav button { white-space: nowrap; font-size: 0.82rem; padding: 6px 9px; }
       .grid-2, .groups-row, .bracket-grid { grid-template-columns: 1fr; gap: 12px; }
-      .col-gfga { display: none; }
-      table.standings-table th, table.standings-table td { padding: 9px 4px; font-size: 0.88rem; }
-      table.standings-table th:nth-child(2), table.standings-table td:nth-child(2) { width: 44%; }
+      table.standings-table { min-width: 540px; }
+      table.standings-table th, table.standings-table td { padding: 8px 6px; font-size: 0.86rem; }
       .team-thumb { width: 22px; height: 22px; }
       .form-row > * { flex: 1 1 100%; }
     }
@@ -298,7 +293,7 @@
             <thead>
               <tr>
                 <th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
-                <th class="col-gfga">GF</th><th class="col-gfga">GA</th><th>GD</th><th>Pts</th>
+                <th>GF</th><th>GA</th><th>GD</th><th>PTS</th>
               </tr>
             </thead>
             <tbody id="fullStandingsBody"></tbody>
@@ -314,7 +309,7 @@
               <thead>
                 <tr>
                   <th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
-                  <th class="col-gfga">GF</th><th class="col-gfga">GA</th><th>GD</th><th>Pts</th>
+                  <th>GF</th><th>GA</th><th>GD</th><th>PTS</th>
                 </tr>
               </thead>
               <tbody id="groupABody"></tbody>
@@ -329,7 +324,7 @@
               <thead>
                 <tr>
                   <th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
-                  <th class="col-gfga">GF</th><th class="col-gfga">GA</th><th>GD</th><th>Pts</th>
+                  <th>GF</th><th>GA</th><th>GD</th><th>PTS</th>
                 </tr>
               </thead>
               <tbody id="groupBBody"></tbody>
@@ -883,7 +878,7 @@
           <td>${i + 1}</td>
           <td><span class="team-cell" onclick="openSquadModal('${r.id}')"><img class="team-thumb" src="${r.logo}" alt="${r.name}" /><strong>${r.name}</strong></span></td>
           <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
-          <td class="col-gfga">${r.gf}</td><td class="col-gfga">${r.ga}</td>
+          <td>${r.gf}</td><td>${r.ga}</td>
           <td>${r.gd > 0 ? "+" + r.gd : r.gd}</td><td class="pts">${r.pts}</td>
         </tr>
       `).join("");
