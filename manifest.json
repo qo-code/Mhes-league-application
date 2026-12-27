@@ -1,7 +1,7 @@
 {
   "name": "MHES Football League - 2nd DC",
   "short_name": "MHES League",
-  "description": "Standings, bracket, live scores, penalty shootouts, cards, and squad rosters",
+  "description": "Standings, Group A & Group B tables, bracket, live scores, penalty shootouts, cards, analytics, and squad rosters",
   "start_url": "/Mhes-league-application/",
   "scope": "/Mhes-league-application/",
   "display": "standalone",
