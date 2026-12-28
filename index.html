@@ -152,58 +152,32 @@
     .bracket-win { color: var(--green); }
     .pen-note { font-size: 0.8rem; color: #fcd34d; margin-top: 4px; font-weight: 700; }
 
-    .main-table-wrap {
-      width: 100%;
-      overflow-x: clip;
-    }
-    table.main-standings-table {
-      width: 100%;
-      min-width: 0;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
+    .main-table-wrap { width: 100%; overflow-x: clip; }
+    table.main-standings-table { width: 100%; min-width: 0; border-collapse: collapse; table-layout: fixed; }
     table.main-standings-table th, table.main-standings-table td {
-      padding: 9px 2px;
-      border-bottom: 1px solid var(--border);
-      text-align: center;
-      font-size: 0.82rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      padding: 9px 2px; border-bottom: 1px solid var(--border); text-align: center; font-size: 0.82rem;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     table.main-standings-table th:first-child, table.main-standings-table td:first-child { width: 5.5%; }
     table.main-standings-table th:nth-child(2), table.main-standings-table td:nth-child(2) { text-align: left; width: 31.5%; }
     table.main-standings-table th:last-child, table.main-standings-table td:last-child { width: 9%; }
 
     .group-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      touch-action: pan-x pan-y;
-      position: relative;
-      z-index: 2;
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain; touch-action: pan-x pan-y; position: relative; z-index: 2;
     }
-    table.group-standings-table {
-      width: 100%;
-      min-width: 640px;
-      border-collapse: collapse;
-    }
+    table.group-standings-table { width: 100%; min-width: 640px; border-collapse: collapse; }
     table.group-standings-table th, table.group-standings-table td {
-      padding: 10px 9px;
-      border-bottom: 1px solid var(--border);
-      text-align: center;
-      font-size: 0.94rem;
-      white-space: nowrap;
+      padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: center; font-size: 0.94rem; white-space: nowrap;
     }
     table.group-standings-table th:nth-child(2), table.group-standings-table td:nth-child(2) { text-align: left; }
 
     th { color: var(--muted); font-weight: 600; }
     .pts { font-weight: 800; color: var(--green); }
-    .team-cell { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; max-width: 100%; min-width: 0; }
+    .team-cell { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; max-width: 100%; min-width: 0; }
     .team-cell span, .team-cell strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .team-cell:hover strong { color: var(--green); }
-    .team-thumb { width: 20px; height: 20px; border-radius: 5px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); flex-shrink: 0; }
+    .team-thumb { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); flex-shrink: 0; }
 
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
     .badge.live { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid var(--red); }
@@ -233,14 +207,15 @@
 
     .match-card {
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 13px; cursor: pointer; width: 100%; min-width: 0; touch-action: pan-y;
+      padding: 14px; cursor: pointer; width: 100%; min-width: 0; touch-action: pan-y;
     }
     .match-card:hover { border-color: var(--green); }
-    .match-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center; margin-bottom: 8px; font-size: 0.8rem; color: var(--muted); }
-    .score-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; font-weight: 700; font-size: 0.94rem; }
-    .score-box { background: var(--bg); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); color: var(--green); font-size: 0.9rem; text-align: center; white-space: nowrap; }
+    .match-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center; margin-bottom: 10px; font-size: 0.82rem; color: var(--muted); }
+    .score-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; font-weight: 700; font-size: 0.95rem; }
+    .match-card .team-thumb { width: 36px; height: 36px; border-radius: 8px; }
+    .score-box { background: var(--bg); padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); color: var(--green); font-size: 0.92rem; text-align: center; white-space: nowrap; }
     .team-r { text-align: right; justify-content: flex-end; }
-    .goals-list { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.84rem; color: var(--muted); overflow-wrap: anywhere; }
+    .goals-list { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.84rem; color: var(--muted); overflow-wrap: anywhere; }
 
     .form-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .hidden { display: none; }
@@ -273,9 +248,10 @@
       .grid-2, .groups-row, .bracket-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
       table.main-standings-table th, table.main-standings-table td { padding: 8px 1px; font-size: 0.68rem; }
       table.main-standings-table th:nth-child(2), table.main-standings-table td:nth-child(2) { width: 29%; }
-      .team-thumb { width: 15px; height: 15px; }
-      .score-row { font-size: 0.82rem; gap: 5px; }
-      .score-box { padding: 5px 7px; font-size: 0.8rem; }
+      .team-thumb { width: 16px; height: 16px; }
+      .match-card .team-thumb { width: 32px; height: 32px; }
+      .score-row { font-size: 0.82rem; gap: 6px; }
+      .score-box { padding: 5px 8px; font-size: 0.8rem; }
       .form-row > * { flex: 1 1 100%; }
     }
   </style>
@@ -720,9 +696,7 @@
       matches: []
     };
 
-    function normalizeStage(stage) {
-      return stage === "sf" || stage === "final" ? stage : "group";
-    }
+    function normalizeStage(stage) { return stage === "sf" || stage === "final" ? stage : "group"; }
 
     function normalizeData(rawData) {
       const base = rawData && typeof rawData === "object" ? rawData : structuredClone(DEFAULT_DATA);
