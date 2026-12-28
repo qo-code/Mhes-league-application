@@ -543,6 +543,25 @@
 
   <input id="teamLogoFileInput" type="file" accept="image/*" class="hidden" onchange="handleTeamLogoFile(event)" />
 
+  <div id="androidInstallModal" class="modal-bg" onclick="if(event.target===this) closeAndroidInstallModal()">
+    <div class="ios-modal">
+      <div class="ios-head">
+        <div class="ios-brand">
+          <img class="ios-logo" src="./logo.png" alt="MHES League Logo" />
+          <div>
+            <h2 class="ios-title">Install MHES League</h2>
+            <p class="ios-sub">Android Chrome install instructions.</p>
+          </div>
+        </div>
+        <button onclick="closeAndroidInstallModal()">✕</button>
+      </div>
+      <div class="ios-step"><span class="ios-num">1</span><div>Tap <span class="ios-chip">⋮ Menu</span> in Chrome.</div></div>
+      <div class="ios-step"><span class="ios-num">2</span><div>Select <span class="ios-chip">Install app</span> or <span class="ios-chip">Add to Home screen</span>.</div></div>
+      <div class="ios-step"><span class="ios-num">3</span><div>Tap <strong>Install</strong> to finish.</div></div>
+      <button class="ios-got-btn" onclick="closeAndroidInstallModal()">Got it</button>
+    </div>
+  </div>
+
   <div id="iosInstallModal" class="modal-bg" onclick="if(event.target===this) closeIosInstallModal()">
     <div class="ios-modal">
       <div class="ios-head">
@@ -643,9 +662,11 @@
     let deferredInstallPrompt = null;
 
     function isStandaloneApp() { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; }
-    function isIosSafari() { const ua = navigator.userAgent.toLowerCase(); return /iphone|ipad|ipod/.test(ua) && !window.MSStream; }
+    function isIosDevice() { const ua = navigator.userAgent.toLowerCase(); return /iphone|ipad|ipod/.test(ua) && !window.MSStream; }
     function openIosInstallModal() { document.getElementById("iosInstallModal").classList.add("open"); }
     function closeIosInstallModal() { document.getElementById("iosInstallModal").classList.remove("open"); }
+    function openAndroidInstallModal() { document.getElementById("androidInstallModal").classList.add("open"); }
+    function closeAndroidInstallModal() { document.getElementById("androidInstallModal").classList.remove("open"); }
     function toggleInstallMenu(e) { if (e) e.stopPropagation(); document.getElementById("installMenu").classList.toggle("open"); }
     function closeInstallMenu() { document.getElementById("installMenu").classList.remove("open"); }
     document.addEventListener("click", e => { const wrap = document.getElementById("installWrap"); if (wrap && !wrap.contains(e.target)) closeInstallMenu(); });
@@ -668,7 +689,7 @@
         } catch { checks.push(`${label}: Failed to load`); }
       }
       checks.push(`SW Controller: ${navigator.serviceWorker?.controller ? "Active" : "Not controlling yet"}`);
-      checks.push(`iOS Safari: ${isIosSafari() ? "Yes (Share → Add to Home Screen)" : "No"}`);
+      checks.push(`iOS Safari: ${isIosDevice() ? "Yes (Share → Add to Home Screen)" : "No"}`);
       document.getElementById("adminPwaDiagList").innerHTML = checks.map(c => `<div class="goal-item"><span>${c}</span></div>`).join("");
     }
     async function resetPwaCache() {
@@ -677,8 +698,18 @@
       location.reload();
     }
     async function installApp() {
-      if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); const c = await deferredInstallPrompt.userChoice; if (c.outcome === "accepted") deferredInstallPrompt = null; updateInstallButtonUI(); return; }
-      openIosInstallModal();
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const c = await deferredInstallPrompt.userChoice;
+        if (c.outcome === "accepted") deferredInstallPrompt = null;
+        updateInstallButtonUI();
+        return;
+      }
+      if (isIosDevice()) {
+        openIosInstallModal();
+      } else {
+        openAndroidInstallModal();
+      }
     }
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     function isAdminEntryRequested() { const p = new URLSearchParams(window.location.search); return p.get("admin") === "1" || window.location.hash === "#admin"; }
