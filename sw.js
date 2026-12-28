@@ -1,4 +1,4 @@
-const CACHE_NAME = "mhes-league-v25";
+const CACHE_NAME = "mhes-league-v26";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
